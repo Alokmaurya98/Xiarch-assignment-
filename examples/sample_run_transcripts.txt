@@ -1,0 +1,410 @@
+# Sample Run Transcript: `run1_happy_path`
+
+> **Execution mode:** Live public dataset search/fetch + real sandboxed Python execution; LLM completions scripted via `LiveDataScriptedLLM` (no API key required to reproduce).
+
+## Trace Walkthrough
+
+- **Plan printed before execution:** 13-step DAG printed prior to `S1`.
+- **Live fetch & sandbox:** Fetched live OWID CO2 emissions CSV, cleaned aggregate rows, ran analysis + 3 distinct charts, grounded 3/3 insights.
+
+```text
+┌─────────────────────────────────────────────── Run Started ────────────────────────────────────────────────┐
+│ Goal: Analyze global CO2 emissions trends over time and identify top emitting countries.                   │
+│ Run ID: 20261202-160515-28e4                                                                               │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+16:05:15 #002 LLM_CALLED
+16:05:15 #003 PLAN_CREATED steps=13
+┌───────────────────────────────────────── Plan Assumptions (rev 0) ─────────────────────────────────────────┐
+│ • Using verified public datasets from Our World in Data / World Bank / Data.gov                            │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+                                 Plan (rev 0)                                 
+┌─────┬────────┬─────────────────┬──────────────────────────┬──────┬─────────┐
+│ ID  │ Kind   │ Tool            │ Title                    │ Deps │ Status  │
+├─────┼────────┼─────────────────┼──────────────────────────┼──────┼─────────┤
+│ S1  │ llm    │ -               │ Interpret goal           │ -    │ pending │
+│ S2  │ tool   │ dataset_search  │ Search public datasets   │ S1   │ pending │
+│ S3  │ llm    │ -               │ Select best dataset      │ S2   │ pending │
+│ S4  │ tool   │ dataset_fetch   │ Download dataset         │ S3   │ pending │
+│ S5  │ tool   │ data_profiler   │ Profile raw data         │ S4   │ pending │
+│ S6  │ tool   │ python_executor │ Clean dataset            │ S5   │ pending │
+│ S7  │ tool   │ data_profiler   │ Profile cleaned data     │ S6   │ pending │
+│ S8  │ verify │ -               │ Quality gate             │ S7   │ pending │
+│ S9  │ tool   │ python_executor │ Run statistical analysis │ S8   │ pending │
+│ S10 │ tool   │ python_executor │ Generate charts          │ S9   │ pending │
+│ S11 │ llm    │ -               │ Extract insights         │ S10  │ pending │
+│ S12 │ verify │ -               │ Grounding verification   │ S11  │ pending │
+│ S13 │ report │ -               │ Write structured report  │ S12  │ pending │
+└─────┴────────┴─────────────────┴──────────────────────────┴──────┴─────────┘
+16:05:15 #004 S1 STEP_STARTED Interpret goal
+16:05:15 #005 LLM_CALLED
+16:05:15 #006 S1 STEP_FINISHED (done) Topic='co2 emissions'; 1 queries
+16:05:15 #007 S2 STEP_STARTED Search public datasets
+16:05:15 #008 TOOL_CALLED dataset_search (attempt 1)
+16:05:17 #009 TOOL_RESULT dataset_search ok (1758ms)
+16:05:17 #010 S2 STEP_FINISHED (done) Found 8 candidate dataset(s).
+16:05:17 #011 S3 STEP_STARTED Select best dataset
+16:05:17 #012 LLM_CALLED
+16:05:17 #013 S3 STEP_FINISHED (done) Selected Annual CO2 emissions by country (Our World in Data) (owid)
+16:05:17 #014 S4 STEP_STARTED Download dataset
+16:05:17 #015 TOOL_CALLED dataset_fetch (attempt 1)
+16:05:17 #016 TOOL_RESULT dataset_fetch ok (325ms)
+16:05:17 #017 S4 STEP_FINISHED (done) Fetched data/raw.csv (856579 bytes)
+16:05:17 #018 S5 STEP_STARTED Profile raw data
+16:05:17 #019 TOOL_CALLED data_profiler (attempt 1)
+16:05:17 #020 TOOL_RESULT data_profiler ok (96ms)
+16:05:17 #021 S5 VERIFIER_DECISION ok=True action=ok Dataset is usable.
+16:05:17 #022 S5 STEP_FINISHED (done) Raw profile: 30219 rows x 4 cols
+16:05:17 #023 S6 STEP_STARTED Clean dataset
+16:05:17 #024 LLM_CALLED
+16:05:17 #025 TOOL_CALLED python_executor (attempt 1)
+16:05:19 #026 TOOL_RESULT python_executor ok (1041ms)
+16:05:19 #027 S6 STEP_FINISHED (done) Execution E1 (clean) produced 1 file(s).
+16:05:19 #028 S7 STEP_STARTED Profile cleaned data
+16:05:19 #029 TOOL_CALLED data_profiler (attempt 1)
+16:05:19 #030 TOOL_RESULT data_profiler ok (61ms)
+16:05:19 #031 S7 STEP_FINISHED (done) Cleaned profile: 15825 rows x 4 cols
+16:05:19 #032 S8 STEP_STARTED Quality gate
+16:05:19 #033 S8 VERIFIER_DECISION ok=True action=ok Cleaned dataset passed all quality checks.
+16:05:19 #034 S8 STEP_FINISHED (done) Quality gate passed.
+16:05:19 #035 S9 STEP_STARTED Run statistical analysis
+16:05:19 #036 LLM_CALLED
+16:05:19 #037 TOOL_CALLED python_executor (attempt 1)
+16:05:20 #038 TOOL_RESULT python_executor ok (1272ms)
+16:05:20 #039 S9 STEP_FINISHED (done) Execution E2 (analyze) produced 0 file(s).
+16:05:20 #040 S10 STEP_STARTED Generate charts
+16:05:20 #041 LLM_CALLED
+16:05:20 #042 TOOL_CALLED python_executor (attempt 1)
+16:05:24 #043 TOOL_RESULT python_executor ok (4398ms)
+16:05:24 #044 S10 STEP_FINISHED (done) Execution E3 (chart) produced 3 file(s).
+16:05:24 #045 S11 STEP_STARTED Extract insights
+16:05:24 #046 LLM_CALLED
+16:05:24 #047 S11 STEP_FINISHED (done) Proposed 3 insight(s).
+16:05:24 #048 S12 STEP_STARTED Grounding verification
+16:05:24 #049 S12 VERIFIER_DECISION ok=True action=ok 3/3 insights grounded.
+16:05:24 #050 S12 STEP_FINISHED (done) 3 insight(s) passed grounding check.
+16:05:24 #051 S13 STEP_STARTED Write structured report
+16:05:24 #052 S13 STEP_FINISHED (done) Report generation handed off to Reporter.
+16:05:24 #053 REPORT_READY 
+c:\Users\alokm\OneDrive\Desktop\Xiarch\runs\_example_tmp\20261202-160515-28e4\report.json
+┌─────────────────────────────────────────────── Run Finished ───────────────────────────────────────────────┐
+│ Final status: completed                                                                                    │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+================================================================================
+
+# Sample Run Transcript: `run2_dead_link_fallback`
+
+> **Execution mode:** Live public dataset search/fetch + real sandboxed Python execution; LLM completions scripted via `LiveDataScriptedLLM` (no API key required to reproduce).
+
+## Failure -> Detection -> Recovery Annotation
+
+- **Here it failed:** `CHAOS_INJECTED` (`dead_link`) forced the first `dataset_fetch` call on `S4` to raise `DeadLinkError` (HTTP 404).
+- **Here is how it detected it:** `ToolRegistry.call` caught `DeadLinkError` and returned `ToolResult(ok=False)` -> Executor emitted `ERROR_DETECTED` (`kind=dead_link`, `strategy=dataset_fallback`).
+- **Here is what it did:** Executor rejected the failed URL, re-ran `SELECT_DATASET` with `rejected_urls`, selected the next live OWID candidate, fetched it, and completed 3/3 grounded insights.
+
+```text
+┌─────────────────────────────────────────────── Run Started ────────────────────────────────────────────────┐
+│ Goal: Analyze CO2 emissions per capita and recent trends across countries.                                 │
+│ Run ID: 20261202-160524-2332                                                                               │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+16:05:24 #002 LLM_CALLED
+16:05:24 #003 PLAN_CREATED steps=13
+┌───────────────────────────────────────── Plan Assumptions (rev 0) ─────────────────────────────────────────┐
+│ • Using verified public datasets from Our World in Data / World Bank / Data.gov                            │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+                                 Plan (rev 0)                                 
+┌─────┬────────┬─────────────────┬──────────────────────────┬──────┬─────────┐
+│ ID  │ Kind   │ Tool            │ Title                    │ Deps │ Status  │
+├─────┼────────┼─────────────────┼──────────────────────────┼──────┼─────────┤
+│ S1  │ llm    │ -               │ Interpret goal           │ -    │ pending │
+│ S2  │ tool   │ dataset_search  │ Search public datasets   │ S1   │ pending │
+│ S3  │ llm    │ -               │ Select best dataset      │ S2   │ pending │
+│ S4  │ tool   │ dataset_fetch   │ Download dataset         │ S3   │ pending │
+│ S5  │ tool   │ data_profiler   │ Profile raw data         │ S4   │ pending │
+│ S6  │ tool   │ python_executor │ Clean dataset            │ S5   │ pending │
+│ S7  │ tool   │ data_profiler   │ Profile cleaned data     │ S6   │ pending │
+│ S8  │ verify │ -               │ Quality gate             │ S7   │ pending │
+│ S9  │ tool   │ python_executor │ Run statistical analysis │ S8   │ pending │
+│ S10 │ tool   │ python_executor │ Generate charts          │ S9   │ pending │
+│ S11 │ llm    │ -               │ Extract insights         │ S10  │ pending │
+│ S12 │ verify │ -               │ Grounding verification   │ S11  │ pending │
+│ S13 │ report │ -               │ Write structured report  │ S12  │ pending │
+└─────┴────────┴─────────────────┴──────────────────────────┴──────┴─────────┘
+16:05:24 #004 S1 STEP_STARTED Interpret goal
+16:05:24 #005 LLM_CALLED
+16:05:24 #006 S1 STEP_FINISHED (done) Topic='co2 emissions'; 1 queries
+16:05:24 #007 S2 STEP_STARTED Search public datasets
+16:05:24 #008 TOOL_CALLED dataset_search (attempt 1)
+16:05:26 #009 TOOL_RESULT dataset_search ok (1530ms)
+16:05:26 #010 S2 STEP_FINISHED (done) Found 8 candidate dataset(s).
+16:05:26 #011 S3 STEP_STARTED Select best dataset
+16:05:26 #012 LLM_CALLED
+16:05:26 #013 S3 STEP_FINISHED (done) Selected Annual CO2 emissions by country (Our World in Data) (owid)
+16:05:26 #014 S4 STEP_STARTED Download dataset
+16:05:26 #015 TOOL_CALLED dataset_fetch (attempt 1)
+┌──────────────────────────────────── CHAOS_INJECTED (Injected Failure) ─────────────────────────────────────┐
+│ Scenario: dead_link                                                                                        │
+│ Simulated HTTP 404 dead link for                                                                           │
+│ https://ourworldindata.org/grapher/annual-co2-emissions-per-country.csv?v=1&csvType=full&useColumnShortNam │
+│ es=false                                                                                                   │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+16:05:26 #017 TOOL_RESULT dataset_fetch dead_link (2ms)
+┌──────────────────────────────────────────── ERROR_DETECTED S4 ─────────────────────────────────────────────┐
+│ Kind: dead_link                                                                                            │
+│ Message: Injected dead link fault (HTTP 404) for                                                           │
+│ https://ourworldindata.org/grapher/annual-co2-emissions-per-country.csv?v=1&csvType=full&useColumnShortNam │
+│ es=false                                                                                                   │
+│ Strategy: dataset_fallback                                                                                 │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────── RECOVERY_STARTED S4 ────────────────────────────────────────────┐
+│ Strategy: dataset_fallback (attempt 1)                                                                     │
+│ Rejecting                                                                                                  │
+│ https://ourworldindata.org/grapher/annual-co2-emissions-per-country.csv?v=1&csvType=full&useColumnShortNam │
+│ es=false and selecting next candidate.                                                                     │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+16:05:26 #020 LLM_CALLED
+┌──────────────────────────────────────────── RECOVERY_RESULT S4 ────────────────────────────────────────────┐
+│ Strategy: dataset_fallback (attempt 1)                                                                     │
+│ Switched candidate to CO2 emissions per capita (Our World in Data)                                         │
+│ (https://ourworldindata.org/grapher/co-emissions-per-capita.csv?v=1&csvType=full&useColumnShortNames=false │
+│ ).                                                                                                         │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+16:05:26 #022 TOOL_CALLED dataset_fetch (attempt 1)
+16:05:26 #023 TOOL_RESULT dataset_fetch ok (297ms)
+16:05:26 #024 S4 STEP_FINISHED (done) Fetched data/raw.csv (823234 bytes)
+16:05:26 #025 S5 STEP_STARTED Profile raw data
+16:05:26 #026 TOOL_CALLED data_profiler (attempt 1)
+16:05:26 #027 TOOL_RESULT data_profiler ok (77ms)
+16:05:26 #028 S5 VERIFIER_DECISION ok=True action=ok Dataset is usable.
+16:05:26 #029 S5 STEP_FINISHED (done) Raw profile: 27238 rows x 4 cols
+16:05:26 #030 S6 STEP_STARTED Clean dataset
+16:05:26 #031 LLM_CALLED
+16:05:26 #032 TOOL_CALLED python_executor (attempt 1)
+16:05:28 #033 TOOL_RESULT python_executor ok (1763ms)
+16:05:28 #034 S6 STEP_FINISHED (done) Execution E1 (clean) produced 1 file(s).
+16:05:28 #035 S7 STEP_STARTED Profile cleaned data
+16:05:28 #036 TOOL_CALLED data_profiler (attempt 1)
+16:05:28 #037 TOOL_RESULT data_profiler ok (64ms)
+16:05:28 #038 S7 STEP_FINISHED (done) Cleaned profile: 15740 rows x 4 cols
+16:05:28 #039 S8 STEP_STARTED Quality gate
+16:05:28 #040 S8 VERIFIER_DECISION ok=True action=ok Cleaned dataset passed all quality checks.
+16:05:28 #041 S8 STEP_FINISHED (done) Quality gate passed.
+16:05:28 #042 S9 STEP_STARTED Run statistical analysis
+16:05:28 #043 LLM_CALLED
+16:05:28 #044 TOOL_CALLED python_executor (attempt 1)
+16:05:29 #045 TOOL_RESULT python_executor ok (1195ms)
+16:05:29 #046 S9 STEP_FINISHED (done) Execution E2 (analyze) produced 0 file(s).
+16:05:29 #047 S10 STEP_STARTED Generate charts
+16:05:29 #048 LLM_CALLED
+16:05:29 #049 TOOL_CALLED python_executor (attempt 1)
+16:05:32 #050 TOOL_RESULT python_executor ok (2613ms)
+16:05:32 #051 S10 STEP_FINISHED (done) Execution E3 (chart) produced 3 file(s).
+16:05:32 #052 S11 STEP_STARTED Extract insights
+16:05:32 #053 LLM_CALLED
+16:05:32 #054 S11 STEP_FINISHED (done) Proposed 3 insight(s).
+16:05:32 #055 S12 STEP_STARTED Grounding verification
+16:05:32 #056 S12 VERIFIER_DECISION ok=True action=ok 3/3 insights grounded.
+16:05:32 #057 S12 STEP_FINISHED (done) 3 insight(s) passed grounding check.
+16:05:32 #058 S13 STEP_STARTED Write structured report
+16:05:32 #059 S13 STEP_FINISHED (done) Report generation handed off to Reporter.
+16:05:32 #060 REPORT_READY 
+c:\Users\alokm\OneDrive\Desktop\Xiarch\runs\_example_tmp\20261202-160524-2332\report.json
+┌─────────────────────────────────────────────── Run Finished ───────────────────────────────────────────────┐
+│ Final status: completed                                                                                    │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+================================================================================
+
+# Sample Run Transcript: `run3_code_repair`
+
+> **Execution mode:** Live public dataset search/fetch + real sandboxed Python execution; LLM completions scripted via `LiveDataScriptedLLM` (no API key required to reproduce).
+
+## Failure -> Detection -> Recovery Annotation
+
+- **Here it failed:** `CHAOS_INJECTED` (`code_bug`) injected `raise KeyError('__chaos_nonexistent_column__')` into the first sandboxed script.
+- **Here is how it detected it:** The isolated `python -I` subprocess exited non-zero -> `PythonExecutorTool` raised `CodeError` with the traceback tail -> Executor emitted `ERROR_DETECTED` (`kind=code_error`, `strategy=code_repair`).
+- **Here is what it did:** Executor entered the `REPAIR_CODE` loop, patched the script without resubmitting identical code, re-executed cleanly in the sandbox, and grounded 3/3 insights.
+
+```text
+┌─────────────────────────────────────────────── Run Started ────────────────────────────────────────────────┐
+│ Goal: Examine life expectancy trends across countries since 1960.                                          │
+│ Run ID: 20261202-160532-48be                                                                               │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+16:05:32 #002 LLM_CALLED
+16:05:32 #003 PLAN_CREATED steps=13
+┌───────────────────────────────────────── Plan Assumptions (rev 0) ─────────────────────────────────────────┐
+│ • Using verified public datasets from Our World in Data / World Bank / Data.gov                            │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+                                 Plan (rev 0)                                 
+┌─────┬────────┬─────────────────┬──────────────────────────┬──────┬─────────┐
+│ ID  │ Kind   │ Tool            │ Title                    │ Deps │ Status  │
+├─────┼────────┼─────────────────┼──────────────────────────┼──────┼─────────┤
+│ S1  │ llm    │ -               │ Interpret goal           │ -    │ pending │
+│ S2  │ tool   │ dataset_search  │ Search public datasets   │ S1   │ pending │
+│ S3  │ llm    │ -               │ Select best dataset      │ S2   │ pending │
+│ S4  │ tool   │ dataset_fetch   │ Download dataset         │ S3   │ pending │
+│ S5  │ tool   │ data_profiler   │ Profile raw data         │ S4   │ pending │
+│ S6  │ tool   │ python_executor │ Clean dataset            │ S5   │ pending │
+│ S7  │ tool   │ data_profiler   │ Profile cleaned data     │ S6   │ pending │
+│ S8  │ verify │ -               │ Quality gate             │ S7   │ pending │
+│ S9  │ tool   │ python_executor │ Run statistical analysis │ S8   │ pending │
+│ S10 │ tool   │ python_executor │ Generate charts          │ S9   │ pending │
+│ S11 │ llm    │ -               │ Extract insights         │ S10  │ pending │
+│ S12 │ verify │ -               │ Grounding verification   │ S11  │ pending │
+│ S13 │ report │ -               │ Write structured report  │ S12  │ pending │
+└─────┴────────┴─────────────────┴──────────────────────────┴──────┴─────────┘
+16:05:32 #004 S1 STEP_STARTED Interpret goal
+16:05:32 #005 LLM_CALLED
+16:05:32 #006 S1 STEP_FINISHED (done) Topic='life expectancy'; 1 queries
+16:05:32 #007 S2 STEP_STARTED Search public datasets
+16:05:32 #008 TOOL_CALLED dataset_search (attempt 1)
+16:05:34 #009 TOOL_RESULT dataset_search ok (1520ms)
+16:05:34 #010 S2 STEP_FINISHED (done) Found 8 candidate dataset(s).
+16:05:34 #011 S3 STEP_STARTED Select best dataset
+16:05:34 #012 LLM_CALLED
+16:05:34 #013 S3 STEP_FINISHED (done) Selected Life expectancy at birth (Our World in Data) (owid)
+16:05:34 #014 S4 STEP_STARTED Download dataset
+16:05:34 #015 TOOL_CALLED dataset_fetch (attempt 1)
+16:05:34 #016 TOOL_RESULT dataset_fetch ok (247ms)
+16:05:34 #017 S4 STEP_FINISHED (done) Fetched data/raw.csv (605250 bytes)
+16:05:34 #018 S5 STEP_STARTED Profile raw data
+16:05:34 #019 TOOL_CALLED data_profiler (attempt 1)
+16:05:34 #020 TOOL_RESULT data_profiler ok (23ms)
+16:05:34 #021 S5 VERIFIER_DECISION ok=True action=ok Dataset is usable.
+16:05:34 #022 S5 STEP_FINISHED (done) Raw profile: 21565 rows x 4 cols
+16:05:34 #023 S6 STEP_STARTED Clean dataset
+16:05:34 #024 LLM_CALLED
+16:05:34 #025 TOOL_CALLED python_executor (attempt 1)
+┌──────────────────────────────────── CHAOS_INJECTED (Injected Failure) ─────────────────────────────────────┐
+│ Scenario: code_bug                                                                                         │
+│ Injected nonexistent column KeyError into generated Python script.                                         │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+16:05:35 #027 TOOL_RESULT python_executor code_error (1147ms)
+┌──────────────────────────────────────────── ERROR_DETECTED S6 ─────────────────────────────────────────────┐
+│ Kind: code_error                                                                                           │
+│ Message: Execution E1 (clean) failed with exit code 1.                                                     │
+│ Strategy: code_repair                                                                                      │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+┌─────────────────────────────────────────── RECOVERY_STARTED S6 ────────────────────────────────────────────┐
+│ Strategy: code_repair (attempt 1)                                                                          │
+│ Requesting code repair #1 for clean.                                                                       │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+16:05:35 #030 LLM_CALLED
+16:05:35 #031 TOOL_CALLED python_executor (attempt 2)
+16:05:36 #032 TOOL_RESULT python_executor ok (1106ms)
+┌──────────────────────────────────────────── RECOVERY_RESULT S6 ────────────────────────────────────────────┐
+│ Strategy: code_repair (attempt 1)                                                                          │
+│ Repaired script succeeded.                                                                                 │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+16:05:36 #034 S6 STEP_FINISHED (done) Execution E2 (clean) produced 1 file(s).
+16:05:36 #035 S7 STEP_STARTED Profile cleaned data
+16:05:36 #036 TOOL_CALLED data_profiler (attempt 1)
+16:05:36 #037 TOOL_RESULT data_profiler ok (52ms)
+16:05:36 #038 S7 STEP_FINISHED (done) Cleaned profile: 17464 rows x 4 cols
+16:05:36 #039 S8 STEP_STARTED Quality gate
+16:05:36 #040 S8 VERIFIER_DECISION ok=True action=ok Cleaned dataset passed all quality checks.
+16:05:36 #041 S8 STEP_FINISHED (done) Quality gate passed.
+16:05:36 #042 S9 STEP_STARTED Run statistical analysis
+16:05:36 #043 LLM_CALLED
+16:05:36 #044 TOOL_CALLED python_executor (attempt 1)
+16:05:37 #045 TOOL_RESULT python_executor ok (1162ms)
+16:05:37 #046 S9 STEP_FINISHED (done) Execution E3 (analyze) produced 0 file(s).
+16:05:37 #047 S10 STEP_STARTED Generate charts
+16:05:37 #048 LLM_CALLED
+16:05:37 #049 TOOL_CALLED python_executor (attempt 1)
+16:05:40 #050 TOOL_RESULT python_executor ok (2641ms)
+16:05:40 #051 S10 STEP_FINISHED (done) Execution E4 (chart) produced 3 file(s).
+16:05:40 #052 S11 STEP_STARTED Extract insights
+16:05:40 #053 LLM_CALLED
+16:05:40 #054 S11 STEP_FINISHED (done) Proposed 3 insight(s).
+16:05:40 #055 S12 STEP_STARTED Grounding verification
+16:05:40 #056 S12 VERIFIER_DECISION ok=True action=ok 3/3 insights grounded.
+16:05:40 #057 S12 STEP_FINISHED (done) 3 insight(s) passed grounding check.
+16:05:40 #058 S13 STEP_STARTED Write structured report
+16:05:40 #059 S13 STEP_FINISHED (done) Report generation handed off to Reporter.
+16:05:40 #060 REPORT_READY 
+c:\Users\alokm\OneDrive\Desktop\Xiarch\runs\_example_tmp\20261202-160532-48be\report.json
+┌─────────────────────────────────────────────── Run Finished ───────────────────────────────────────────────┐
+│ Final status: completed                                                                                    │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+```
+
+================================================================================
+
+# Sample Run Transcript: `run4_replan_partial`
+
+> **Execution mode:** Live public dataset search/fetch + real sandboxed Python execution; LLM completions scripted via `LiveDataScriptedLLM` (no API key required to reproduce).
+
+## Replan & Honest Partial Failure Annotation
+
+- **Here it failed:** Live `dataset_search` on `S2` returned zero candidates across Data.gov, World Bank, and OWID (`ToolOutputInvalidError`).
+- **Here is how it detected it:** `Executor` marked `S2` failed and invoked `Replanner.replan` (`PLAN_REVISED`), printing a plan diff.
+- **Here is what it did:** After the revised broader search still returned zero tabular datasets and `max_replans` was reached, the agent refused to fabricate numbers and produced an honest `failed`/`partial` report documenting the search gap.
+
+```text
+┌─────────────────────────────────────────────── Run Started ────────────────────────────────────────────────┐
+│ Goal: Analyze medieval Baltic amber guild prices from 1310 to 1390.                                        │
+│ Run ID: 20261202-160540-6d2a                                                                               │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+16:05:40 #002 LLM_CALLED
+16:05:40 #003 PLAN_CREATED steps=13
+┌───────────────────────────────────────── Plan Assumptions (rev 0) ─────────────────────────────────────────┐
+│ • Using verified public datasets from Our World in Data / World Bank / Data.gov                            │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+                                 Plan (rev 0)                                 
+┌─────┬────────┬─────────────────┬──────────────────────────┬──────┬─────────┐
+│ ID  │ Kind   │ Tool            │ Title                    │ Deps │ Status  │
+├─────┼────────┼─────────────────┼──────────────────────────┼──────┼─────────┤
+│ S1  │ llm    │ -               │ Interpret goal           │ -    │ pending │
+│ S2  │ tool   │ dataset_search  │ Search public datasets   │ S1   │ pending │
+│ S3  │ llm    │ -               │ Select best dataset      │ S2   │ pending │
+│ S4  │ tool   │ dataset_fetch   │ Download dataset         │ S3   │ pending │
+│ S5  │ tool   │ data_profiler   │ Profile raw data         │ S4   │ pending │
+│ S6  │ tool   │ python_executor │ Clean dataset            │ S5   │ pending │
+│ S7  │ tool   │ data_profiler   │ Profile cleaned data     │ S6   │ pending │
+│ S8  │ verify │ -               │ Quality gate             │ S7   │ pending │
+│ S9  │ tool   │ python_executor │ Run statistical analysis │ S8   │ pending │
+│ S10 │ tool   │ python_executor │ Generate charts          │ S9   │ pending │
+│ S11 │ llm    │ -               │ Extract insights         │ S10  │ pending │
+│ S12 │ verify │ -               │ Grounding verification   │ S11  │ pending │
+│ S13 │ report │ -               │ Write structured report  │ S12  │ pending │
+└─────┴────────┴─────────────────┴──────────────────────────┴──────┴─────────┘
+16:05:40 #004 S1 STEP_STARTED Interpret goal
+16:05:40 #005 LLM_CALLED
+16:05:40 #006 S1 STEP_FINISHED (done) Topic='medieval baltic amber guild prices'; 1 queries
+16:05:40 #007 S2 STEP_STARTED Search public datasets
+16:05:40 #008 TOOL_CALLED dataset_search (attempt 1)
+16:05:41 #009 TOOL_RESULT dataset_search tool_output_invalid (1326ms)
+16:05:41 #010 S2 STEP_FINISHED (failed) No dataset candidates found for query 'baltic amber guild prices 
+1310'.
+16:05:41 #011 LLM_CALLED
+┌─────────────────────────────────────────────── Plan Revised ───────────────────────────────────────────────┐
+│ Revision 1: No dataset candidates found for query 'baltic amber guild prices 1310'.                        │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+16:05:41 #013 S2 STEP_STARTED Search broader medieval Baltic trade
+16:05:41 #014 TOOL_CALLED dataset_search (attempt 1)
+16:05:42 #015 TOOL_RESULT dataset_search tool_output_invalid (1176ms)
+16:05:42 #016 S2 STEP_FINISHED (failed) No dataset candidates found for query 'baltic amber guild prices 
+1310'.
+┌────────────────────────────────────── Plan Revised (rev 0 -> rev 1) ───────────────────────────────────────┐
+│ ~ S2: Search public datasets -> Search broader medieval Baltic trade                                       │
+│ ~ S3: Select best dataset -> Write honest partial report                                                   │
+│ - S4: Download dataset                                                                                     │
+│ - S5: Profile raw data                                                                                     │
+│ - S6: Clean dataset                                                                                        │
+│ - S7: Profile cleaned data                                                                                 │
+│ - S8: Quality gate                                                                                         │
+│ - S9: Run statistical analysis                                                                             │
+│ - S10: Generate charts                                                                                     │
+│ - S11: Extract insights                                                                                    │
+│ - S12: Grounding verification                                                                              │
+│ - S13: Write structured report                                                                             │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+16:05:43 #017 REPORT_READY 
+c:\Users\alokm\OneDrive\Desktop\Xiarch\runs\_example_tmp\20261202-160540-6d2a\report.json
+┌─────────────────────────────────────────────── Run Finished ───────────────────────────────────────────────┐
+│ Final status: failed                                                                                       │
+└────────────────────────────────────────────────────────────────────────────────────────────────────────────┘
+```

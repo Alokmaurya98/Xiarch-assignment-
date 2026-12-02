@@ -1,0 +1,27 @@
+{
+  "help": "https://catalog.data.gov/api/3/action/help_show?name=package_search",
+  "success": true,
+  "result": {
+    "count": 1,
+    "results": [
+      {
+        "title": "US CO2 Emissions by State CSV",
+        "notes": "Annual carbon dioxide emissions by state in metric tons.",
+        "license_title": "CC0-1.0",
+        "metadata_modified": "2025-10-01T00:00:00Z",
+        "resources": [
+          {
+            "name": "co2_by_state.csv",
+            "format": "CSV",
+            "url": "https://example.gov/data/co2_by_state.csv"
+          },
+          {
+            "name": "docs.html",
+            "format": "HTML",
+            "url": "https://example.gov/docs.html"
+          }
+        ]
+      }
+    ]
+  }
+}

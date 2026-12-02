@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Autonomous Data Analyst</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="nav-bar">
+    <div class="nav-left">
+      <span class="brand-dot"></span>
+      <span class="brand-title">Autonomous Data Analyst.</span>
+      <span id="current-run-id" class="mono-pill">no active run</span>
+    </div>
+    <div class="nav-right">
+      <span id="run-status-badge" class="badge">idle</span>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="card run-bar">
+      <form id="run-form" class="run-form">
+        <div class="field-grow">
+          <label class="eyebrow" for="goal-input">ANALYSIS GOAL</label>
+          <textarea
+            id="goal-input"
+            class="input-area"
+            rows="2"
+            placeholder="Find a public dataset about CO2 emissions, clean it, analyze trends, and plot charts..."
+            required
+          ></textarea>
+        </div>
+        <div class="field-col">
+          <label class="eyebrow" for="model-input">MODEL OVERRIDE (OPTIONAL)</label>
+          <input id="model-input" class="input-text" type="text" placeholder="default from .env" />
+          <label class="eyebrow mt-xs">CHAOS INJECTION</label>
+          <div id="chaos-group" class="chaos-group">
+            <label class="chaos-opt"><input type="checkbox" value="dead_link" /> dead_link</label>
+            <label class="chaos-opt"><input type="checkbox" value="timeout" /> timeout</label>
+            <label class="chaos-opt"><input type="checkbox" value="bad_encoding" /> bad_encoding</label>
+            <label class="chaos-opt"><input type="checkbox" value="code_bug" /> code_bug</label>
+            <label class="chaos-opt"><input type="checkbox" value="poisoned_data" /> poisoned_data</label>
+            <label class="chaos-opt"><input type="checkbox" value="ambiguous_goal" /> ambiguous_goal</label>
+          </div>
+        </div>
+        <div class="field-actions">
+          <button id="run-btn" type="submit" class="btn-primary">Run</button>
+        </div>
+      </form>
+
+      <div class="history-bar">
+        <span class="eyebrow">PAST RUNS</span>
+        <div id="history-list" class="history-list"></div>
+      </div>
+    </section>
+
+    <div class="workspace-grid">
+      <section class="card panel">
+        <div class="panel-header">
+          <h2>Plan</h2>
+          <div id="plan-tabs" class="plan-tabs"></div>
+        </div>
+        <div id="plan-assumptions" class="assumptions-box hidden"></div>
+        <div id="plan-steps" class="plan-steps">
+          <p class="mute">Start a run or select a past run to inspect the plan.</p>
+        </div>
+      </section>
+
+      <section class="card panel">
+        <div class="panel-header">
+          <h2>Execution timeline</h2>
+          <span id="event-count" class="mono-pill">0 events</span>
+        </div>
+        <div id="timeline" class="timeline">
+          <p class="mute">Live and replayed trace events appear here.</p>
+        </div>
+      </section>
+
+      <section class="card panel report-panel">
+        <div class="panel-header">
+          <h2>Report</h2>
+          <div id="report-links" class="report-links"></div>
+        </div>
+        <div id="report-content" class="report-content">
+          <p class="mute">Structured report will render here upon REPORT_READY.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

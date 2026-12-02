@@ -1,0 +1,66 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "data-analyst-agent"
+version = "0.1.0"
+description = "Autonomous data analyst agent with planning, sandboxing, verification, and recovery"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.7",           # Schema validation and strict contracts
+    "python-dotenv>=1.0",      # Load .env configuration in CLI/app
+    "httpx>=0.27",             # HTTP client for LLM APIs and live dataset fetch
+    "tenacity>=8.2",           # Backoff retry primitives
+    "charset-normalizer>=3.3", # Encoding detection for downloaded datasets
+    "pandas>=2.2",             # Tabular profiling and data handling
+    "numpy>=1.26",             # Numeric array stats and sandbox calculations
+    "openpyxl>=3.1",           # Excel (.xlsx) dataset reading
+    "matplotlib>=3.8",         # Chart generation in sandbox
+    "scipy>=1.12",             # Statistical computations in sandbox
+    "rich>=13.7",              # Structured CLI plan/trace rendering
+    "jinja2>=3.1",             # HTML report templating
+    "typer>=0.12",             # CLI entry point
+    "fastapi>=0.111",          # Web UI backend API and SSE streaming
+    "uvicorn>=0.30",           # ASGI server for Web UI
+    "pyyaml>=6.0",             # Evaluation goals YAML parsing
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "respx>=0.21",
+    "ruff>=0.4",
+    "mypy>=1.10",
+    "types-PyYAML>=6.0",
+]
+
+[project.scripts]
+analyst = "agent.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["agent*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+module = ["pandas"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

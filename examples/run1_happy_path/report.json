@@ -1,0 +1,557 @@
+{
+  "run_id": "20261202-160515-28e4",
+  "goal": "Analyze global CO2 emissions trends over time and identify top emitting countries.",
+  "status": "completed",
+  "assumptions": [
+    "Using verified public datasets from Our World in Data / World Bank / Data.gov",
+    "Exclude aggregate regions without ISO-3 codes to prevent double-counting."
+  ],
+  "dataset": {
+    "source": "owid",
+    "title": "Annual CO2 emissions by country (Our World in Data)",
+    "url": "https://ourworldindata.org/grapher/annual-co2-emissions-per-country.csv?v=1&csvType=full&useColumnShortNames=false",
+    "license": "CC BY 4.0",
+    "rows": 15825,
+    "columns": 4,
+    "reason": "Direct tabular OWID CSV with Entity, Code, Year dimensions.",
+    "rejected_candidates": []
+  },
+  "cleaning_log": [
+    "raw_rows=30219",
+    "filtered to ISO-3 countries >=1950, rows=15825",
+    "final_shape=(15825, 4)"
+  ],
+  "insights": [
+    {
+      "id": "I1",
+      "claim": "In 2025, the cross-country mean value was 171581489.65.",
+      "value": 171581489.65,
+      "unit": null,
+      "evidence_id": "E2",
+      "chart": "charts/distribution_latest.png",
+      "caveats": [
+        "Unweighted mean across reporting countries."
+      ],
+      "grounded": true
+    },
+    {
+      "id": "I2",
+      "claim": "The highest reporting country in 2025 was China.",
+      "value": "China",
+      "unit": null,
+      "evidence_id": "E2",
+      "chart": "charts/top10_latest.png",
+      "caveats": [
+        "Reflects territorial reporting."
+      ],
+      "grounded": true
+    },
+    {
+      "id": "I3",
+      "claim": "The top-ranking country reached 12417493000.0 in 2025.",
+      "value": 12417493000.0,
+      "unit": null,
+      "evidence_id": "E2",
+      "chart": "charts/trend_over_time.png",
+      "caveats": [
+        "Observational historical series."
+      ],
+      "grounded": true
+    }
+  ],
+  "charts": [
+    "charts/distribution_latest.png",
+    "charts/top10_latest.png",
+    "charts/trend_over_time.png"
+  ],
+  "initial_plan": {
+    "goal": "Analyze global CO2 emissions trends over time and identify top emitting countries.",
+    "assumptions": [
+      "Using verified public datasets from Our World in Data / World Bank / Data.gov"
+    ],
+    "rationale": "Standard 13-step data analysis pipeline with quality and grounding gates.",
+    "steps": [
+      {
+        "id": "S1",
+        "title": "Interpret goal",
+        "description": "",
+        "kind": "llm",
+        "tool": null,
+        "depends_on": [],
+        "success_criteria": "Queries and questions defined",
+        "args_hint": {
+          "task": "interpret"
+        },
+        "status": "pending",
+        "attempts": 0,
+        "result_summary": null,
+        "error": null
+      },
+      {
+        "id": "S2",
+        "title": "Search public datasets",
+        "description": "",
+        "kind": "tool",
+        "tool": "dataset_search",
+        "depends_on": [
+          "S1"
+        ],
+        "success_criteria": "Ranked candidates found",
+        "args_hint": {},
+        "status": "pending",
+        "attempts": 0,
+        "result_summary": null,
+        "error": null
+      },
+      {
+        "id": "S3",
+        "title": "Select best dataset",
+        "description": "",
+        "kind": "llm",
+        "tool": null,
+        "depends_on": [
+          "S2"
+        ],
+        "success_criteria": "Candidate URL chosen",
+        "args_hint": {
+          "task": "select_dataset"
+        },
+        "status": "pending",
+        "attempts": 0,
+        "result_summary": null,
+        "error": null
+      },
+      {
+        "id": "S4",
+        "title": "Download dataset",
+        "description": "",
+        "kind": "tool",
+        "tool": "dataset_fetch",
+        "depends_on": [
+          "S3"
+        ],
+        "success_criteria": "Raw CSV downloaded",
+        "args_hint": {},
+        "status": "pending",
+        "attempts": 0,
+        "result_summary": null,
+        "error": null
+      },
+      {
+        "id": "S5",
+        "title": "Profile raw data",
+        "description": "",
+        "kind": "tool",
+        "tool": "data_profiler",
+        "depends_on": [
+          "S4"
+        ],
+        "success_criteria": "Schema and quality flags inspected",
+        "args_hint": {},
+        "status": "pending",
+        "attempts": 0,
+        "result_summary": null,
+        "error": null
+      },
+      {
+        "id": "S6",
+        "title": "Clean dataset",
+        "description": "",
+        "kind": "tool",
+        "tool": "python_executor",
+        "depends_on": [
+          "S5"
+        ],
+        "success_criteria": "data/clean.csv written",
+        "args_hint": {
+          "purpose": "clean"
+        },
+        "status": "pending",
+        "attempts": 0,
+        "result_summary": null,
+        "error": null
+      },
+      {
+        "id": "S7",
+        "title": "Profile cleaned data",
+        "description": "",
+        "kind": "tool",
+        "tool": "data_profiler",
+        "depends_on": [
+          "S6"
+        ],
+        "success_criteria": "Cleaned schema verified",
+        "args_hint": {
+          "target": "clean"
+        },
+        "status": "pending",
+        "attempts": 0,
+        "result_summary": null,
+        "error": null
+      },
+      {
+        "id": "S8",
+        "title": "Quality gate",
+        "description": "",
+        "kind": "verify",
+        "tool": null,
+        "depends_on": [
+          "S7"
+        ],
+        "success_criteria": "No row collapse or lost columns",
+        "args_hint": {
+          "check": "quality_gate"
+        },
+        "status": "pending",
+        "attempts": 0,
+        "result_summary": null,
+        "error": null
+      },
+      {
+        "id": "S9",
+        "title": "Run statistical analysis",
+        "description": "",
+        "kind": "tool",
+        "tool": "python_executor",
+        "depends_on": [
+          "S8"
+        ],
+        "success_criteria": "At least 3 RESULT lines printed",
+        "args_hint": {
+          "purpose": "analyze"
+        },
+        "status": "pending",
+        "attempts": 0,
+        "result_summary": null,
+        "error": null
+      },
+      {
+        "id": "S10",
+        "title": "Generate charts",
+        "description": "",
+        "kind": "tool",
+        "tool": "python_executor",
+        "depends_on": [
+          "S9"
+        ],
+        "success_criteria": "3 distinct PNG charts saved",
+        "args_hint": {
+          "purpose": "chart"
+        },
+        "status": "pending",
+        "attempts": 0,
+        "result_summary": null,
+        "error": null
+      },
+      {
+        "id": "S11",
+        "title": "Extract insights",
+        "description": "",
+        "kind": "llm",
+        "tool": null,
+        "depends_on": [
+          "S10"
+        ],
+        "success_criteria": "3 insights linked to execution ids",
+        "args_hint": {
+          "task": "insights"
+        },
+        "status": "pending",
+        "attempts": 0,
+        "result_summary": null,
+        "error": null
+      },
+      {
+        "id": "S12",
+        "title": "Grounding verification",
+        "description": "",
+        "kind": "verify",
+        "tool": null,
+        "depends_on": [
+          "S11"
+        ],
+        "success_criteria": "All insights grounded",
+        "args_hint": {
+          "check": "grounding"
+        },
+        "status": "pending",
+        "attempts": 0,
+        "result_summary": null,
+        "error": null
+      },
+      {
+        "id": "S13",
+        "title": "Write structured report",
+        "description": "",
+        "kind": "report",
+        "tool": null,
+        "depends_on": [
+          "S12"
+        ],
+        "success_criteria": "JSON/MD/HTML reports written",
+        "args_hint": {},
+        "status": "pending",
+        "attempts": 0,
+        "result_summary": null,
+        "error": null
+      }
+    ],
+    "revision": 0
+  },
+  "final_plan": {
+    "goal": "Analyze global CO2 emissions trends over time and identify top emitting countries.",
+    "assumptions": [
+      "Using verified public datasets from Our World in Data / World Bank / Data.gov"
+    ],
+    "rationale": "Standard 13-step data analysis pipeline with quality and grounding gates.",
+    "steps": [
+      {
+        "id": "S1",
+        "title": "Interpret goal",
+        "description": "",
+        "kind": "llm",
+        "tool": null,
+        "depends_on": [],
+        "success_criteria": "Queries and questions defined",
+        "args_hint": {
+          "task": "interpret"
+        },
+        "status": "done",
+        "attempts": 1,
+        "result_summary": "Topic='co2 emissions'; 1 queries",
+        "error": null
+      },
+      {
+        "id": "S2",
+        "title": "Search public datasets",
+        "description": "",
+        "kind": "tool",
+        "tool": "dataset_search",
+        "depends_on": [
+          "S1"
+        ],
+        "success_criteria": "Ranked candidates found",
+        "args_hint": {},
+        "status": "done",
+        "attempts": 1,
+        "result_summary": "Found 8 candidate dataset(s).",
+        "error": null
+      },
+      {
+        "id": "S3",
+        "title": "Select best dataset",
+        "description": "",
+        "kind": "llm",
+        "tool": null,
+        "depends_on": [
+          "S2"
+        ],
+        "success_criteria": "Candidate URL chosen",
+        "args_hint": {
+          "task": "select_dataset"
+        },
+        "status": "done",
+        "attempts": 1,
+        "result_summary": "Selected Annual CO2 emissions by country (Our World in Data) (owid)",
+        "error": null
+      },
+      {
+        "id": "S4",
+        "title": "Download dataset",
+        "description": "",
+        "kind": "tool",
+        "tool": "dataset_fetch",
+        "depends_on": [
+          "S3"
+        ],
+        "success_criteria": "Raw CSV downloaded",
+        "args_hint": {},
+        "status": "done",
+        "attempts": 1,
+        "result_summary": "Fetched data/raw.csv (856579 bytes)",
+        "error": null
+      },
+      {
+        "id": "S5",
+        "title": "Profile raw data",
+        "description": "",
+        "kind": "tool",
+        "tool": "data_profiler",
+        "depends_on": [
+          "S4"
+        ],
+        "success_criteria": "Schema and quality flags inspected",
+        "args_hint": {},
+        "status": "done",
+        "attempts": 1,
+        "result_summary": "Raw profile: 30219 rows x 4 cols",
+        "error": null
+      },
+      {
+        "id": "S6",
+        "title": "Clean dataset",
+        "description": "",
+        "kind": "tool",
+        "tool": "python_executor",
+        "depends_on": [
+          "S5"
+        ],
+        "success_criteria": "data/clean.csv written",
+        "args_hint": {
+          "purpose": "clean"
+        },
+        "status": "done",
+        "attempts": 1,
+        "result_summary": "Execution E1 (clean) produced 1 file(s).",
+        "error": null
+      },
+      {
+        "id": "S7",
+        "title": "Profile cleaned data",
+        "description": "",
+        "kind": "tool",
+        "tool": "data_profiler",
+        "depends_on": [
+          "S6"
+        ],
+        "success_criteria": "Cleaned schema verified",
+        "args_hint": {
+          "target": "clean"
+        },
+        "status": "done",
+        "attempts": 1,
+        "result_summary": "Cleaned profile: 15825 rows x 4 cols",
+        "error": null
+      },
+      {
+        "id": "S8",
+        "title": "Quality gate",
+        "description": "",
+        "kind": "verify",
+        "tool": null,
+        "depends_on": [
+          "S7"
+        ],
+        "success_criteria": "No row collapse or lost columns",
+        "args_hint": {
+          "check": "quality_gate"
+        },
+        "status": "done",
+        "attempts": 1,
+        "result_summary": "Quality gate passed.",
+        "error": null
+      },
+      {
+        "id": "S9",
+        "title": "Run statistical analysis",
+        "description": "",
+        "kind": "tool",
+        "tool": "python_executor",
+        "depends_on": [
+          "S8"
+        ],
+        "success_criteria": "At least 3 RESULT lines printed",
+        "args_hint": {
+          "purpose": "analyze"
+        },
+        "status": "done",
+        "attempts": 1,
+        "result_summary": "Execution E2 (analyze) produced 0 file(s).",
+        "error": null
+      },
+      {
+        "id": "S10",
+        "title": "Generate charts",
+        "description": "",
+        "kind": "tool",
+        "tool": "python_executor",
+        "depends_on": [
+          "S9"
+        ],
+        "success_criteria": "3 distinct PNG charts saved",
+        "args_hint": {
+          "purpose": "chart"
+        },
+        "status": "done",
+        "attempts": 1,
+        "result_summary": "Execution E3 (chart) produced 3 file(s).",
+        "error": null
+      },
+      {
+        "id": "S11",
+        "title": "Extract insights",
+        "description": "",
+        "kind": "llm",
+        "tool": null,
+        "depends_on": [
+          "S10"
+        ],
+        "success_criteria": "3 insights linked to execution ids",
+        "args_hint": {
+          "task": "insights"
+        },
+        "status": "done",
+        "attempts": 1,
+        "result_summary": "Proposed 3 insight(s).",
+        "error": null
+      },
+      {
+        "id": "S12",
+        "title": "Grounding verification",
+        "description": "",
+        "kind": "verify",
+        "tool": null,
+        "depends_on": [
+          "S11"
+        ],
+        "success_criteria": "All insights grounded",
+        "args_hint": {
+          "check": "grounding"
+        },
+        "status": "done",
+        "attempts": 1,
+        "result_summary": "3 insight(s) passed grounding check.",
+        "error": null
+      },
+      {
+        "id": "S13",
+        "title": "Write structured report",
+        "description": "",
+        "kind": "report",
+        "tool": null,
+        "depends_on": [
+          "S12"
+        ],
+        "success_criteria": "JSON/MD/HTML reports written",
+        "args_hint": {},
+        "status": "done",
+        "attempts": 1,
+        "result_summary": "Report generation handed off to Reporter.",
+        "error": null
+      }
+    ],
+    "revision": 0
+  },
+  "tools_used": [
+    "dataset_search",
+    "dataset_fetch",
+    "data_profiler",
+    "python_executor"
+  ],
+  "recoveries": [],
+  "usage": {
+    "steps_used": 13,
+    "llm_calls": 7,
+    "tool_calls": 7,
+    "retries": 0,
+    "replans": 0,
+    "input_tokens": 2370,
+    "output_tokens": 1435,
+    "estimated_cost_usd": 0.028635,
+    "wall_seconds": 9.036
+  },
+  "duration_s": 9.036,
+  "limitations": [
+    "Observational dataset analysis: observed associations do not establish causation."
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "results": [
+    {
+      "title": "NACP MCI: CO2 Emissions Inventory, Upper Midwest Region, USA, 2007",
+      "description": "Bottom-up CO2 emissions inventory and county tabular breakdown for the mid-continent USA.",
+      "keyword": ["CO2", "emissions", "carbon", "USA"],
+      "dcat": {
+        "license": "https://www.usa.gov/government-works",
+        "modified": "2026-12-01",
+        "distribution": [
+          {
+            "downloadURL": "https://data.ornldaac.earthdata.nasa.gov/public/nacp/NACP_MCI_CO2_Inventory/comp/NACP_MCI_US_County_Names.csv",
+            "format": "CSV",
+            "mediaType": "text/csv",
+            "title": "County Names CSV"
+          },
+          {
+            "downloadURL": "https://doi.org/10.3334/ORNLDAAC/1205",
+            "format": "HTML",
+            "mediaType": "text/html"
+          }
+        ]
+      }
+    }
+  ]
+}

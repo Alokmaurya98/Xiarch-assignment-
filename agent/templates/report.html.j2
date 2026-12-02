@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analysis Report · {{ report.run_id }}</title>
+  <style>
+    :root {
+      --ink: #171717;
+      --body: #4d4d4d;
+      --mute: #888888;
+      --hairline: #ebebeb;
+      --hairline-strong: #a1a1a1;
+      --canvas: #ffffff;
+      --canvas-soft: #fafafa;
+      --canvas-soft-2: #f5f5f5;
+      --link: #0070f3;
+      --error: #ee0000;
+      --error-soft: #f7d4d6;
+      --error-deep: #c50000;
+      --warning: #f5a623;
+      --warning-soft: #ffefcf;
+      --warning-deep: #ab570a;
+      --violet: #7928ca;
+      --violet-soft: #d8ccf1;
+      --violet-deep: #4c2889;
+      --cyan-deep: #29bc9b;
+      --font-sans: Geist, Inter, system-ui, -apple-system, sans-serif;
+      --font-mono: Geist Mono, ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--canvas-soft);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 20px;
+    }
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 32px 24px 64px;
+    }
+    header {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--mute);
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: 24px;
+      line-height: 32px;
+      font-weight: 600;
+      letter-spacing: -0.96px;
+      margin: 0 0 12px;
+    }
+    h2 {
+      font-size: 18px;
+      line-height: 28px;
+      font-weight: 600;
+      letter-spacing: -0.4px;
+      margin: 0 0 12px;
+    }
+    .card {
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 20px 24px;
+      margin-bottom: 16px;
+    }
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      border: 1px solid var(--hairline);
+      background: var(--canvas-soft);
+      color: var(--body);
+    }
+    .badge-ok { border-color: var(--cyan-deep); color: var(--cyan-deep); }
+    .badge-warn { background: var(--warning-soft); border-color: var(--warning); color: var(--warning-deep); }
+    .badge-err { background: var(--error-soft); border-color: var(--error); color: var(--error-deep); }
+    .badge-violet { background: var(--violet-soft); border-color: var(--violet); color: var(--violet-deep); }
+    .insight-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
+    }
+    .insight-card {
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      padding: 16px;
+      background: var(--canvas-soft);
+    }
+    .insight-val {
+      font-size: 20px;
+      font-weight: 600;
+      margin: 8px 0;
+    }
+    .chart-img {
+      width: 100%;
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      margin-top: 12px;
+      background: var(--canvas);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    th {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--mute);
+      background: var(--canvas-soft);
+    }
+    .mono { font-family: var(--font-mono); font-size: 12px; }
+    .mute { color: var(--body); }
+    pre {
+      background: var(--canvas-soft-2);
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      padding: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      overflow-x: auto;
+    }
+    a { color: var(--link); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="eyebrow">RUN {{ report.run_id }}</div>
+      <h1>{{ report.goal }}</h1>
+      {% if report.status.value == "completed" %}
+        <span class="badge badge-ok">status: completed</span>
+      {% elif report.status.value == "partial" %}
+        <span class="badge badge-warn">status: partial</span>
+      {% else %}
+        <span class="badge badge-err">status: failed</span>
+      {% endif %}
+      <span class="badge">{{ "%.2f"|format(report.duration_s) }}s</span>
+      <span class="badge">{{ report.usage.llm_calls }} LLM calls</span>
+      <span class="badge">${{ "%.4f"|format(report.usage.estimated_cost_usd) }}</span>
+    </header>
+
+    <section class="card">
+      <h2>1. Goal and Assumptions</h2>
+      <p class="mute">{{ report.goal }}</p>
+      {% if report.assumptions %}
+        <ul>
+          {% for a in report.assumptions %}
+            <li>{{ a }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="mute">No extra assumptions recorded.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>2. Dataset</h2>
+      {% if report.dataset %}
+        <p><strong>{{ report.dataset.get("title", "Selected dataset") }}</strong></p>
+        <p class="mono">Source: {{ report.dataset.get("source", "-") }} | License: {{ report.dataset.get("license", "unspecified") }} | Shape: {{ report.dataset.get("rows", "?") }} rows x {{ report.dataset.get("columns", "?") }} cols</p>
+        {% if report.dataset.get("url") %}
+          <p class="mono">URL: <a href="{{ report.dataset.get('url') }}">{{ report.dataset.get("url") }}</a></p>
+        {% endif %}
+        {% if report.dataset.get("reason") %}
+          <p class="mute">Selection rationale: {{ report.dataset.get("reason") }}</p>
+        {% endif %}
+        {% if report.dataset.get("rejected_candidates") %}
+          <p><strong>Rejected candidates:</strong></p>
+          <ul>
+            {% for rej in report.dataset.get("rejected_candidates", []) %}
+              <li class="mono">{{ rej.get("url") }} — {{ rej.get("reason") }}</li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      {% else %}
+        <p class="mute">No dataset was successfully profiled.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>3. Cleaning Log</h2>
+      {% if report.cleaning_log %}
+        <pre>{% for line in report.cleaning_log %}{{ line }}
+{% endfor %}</pre>
+      {% else %}
+        <p class="mute">No cleaning log lines recorded.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>4. Insights</h2>
+      {% if report.insights %}
+        <div class="insight-grid">
+          {% for ins in report.insights %}
+            <div class="insight-card">
+              <div class="mono">
+                {{ ins.id }} ·
+                {% if ins.grounded %}
+                  <span class="badge badge-ok">grounded ✓ ({{ ins.evidence_id }})</span>
+                {% else %}
+                  <span class="badge badge-err">ungrounded</span>
+                {% endif %}
+              </div>
+              <div class="insight-val">{{ ins.value }}{% if ins.unit %} {{ ins.unit }}{% endif %}</div>
+              <p>{{ ins.claim }}</p>
+              {% if ins.caveats %}
+                <ul class="mute">
+                  {% for c in ins.caveats %}
+                    <li>{{ c }}</li>
+                  {% endfor %}
+                </ul>
+              {% endif %}
+              {% if ins.chart %}
+                <img class="chart-img" src="{{ ins.chart }}" alt="{{ ins.claim }}" />
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="mute">No grounded insights available.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>5. Execution Summary</h2>
+      <p class="mono">Tools used: {{ report.tools_used|join(", ") or "none" }}</p>
+      <p class="mono">
+        Steps: {{ report.usage.steps_used }} | Retries: {{ report.usage.retries }} |
+        Replans: {{ report.usage.replans }} | Tokens: {{ report.usage.input_tokens }} in /
+        {{ report.usage.output_tokens }} out | Cost: ${{ "%.4f"|format(report.usage.estimated_cost_usd) }}
+      </p>
+      {% if plan_diff %}
+        <p><strong>Plan Revisions:</strong></p>
+        <pre>{{ plan_diff }}</pre>
+      {% endif %}
+      {% if report.recoveries %}
+        <table>
+          <thead>
+            <tr>
+              <th>Step</th>
+              <th>Error Kind</th>
+              <th>Strategy</th>
+              <th>Attempt</th>
+              <th>Outcome</th>
+              <th>Detail</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in report.recoveries %}
+              <tr>
+                <td class="mono">{{ r.step_id or "-" }}</td>
+                <td class="mono">{{ r.error_kind.value }}</td>
+                <td class="mono"><span class="badge badge-violet">{{ r.strategy.value }}</span></td>
+                <td class="mono">{{ r.attempt }}</td>
+                <td class="mono">{{ "✓" if r.succeeded else "✗" }}</td>
+                <td>{{ r.detail }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="mute">No failures or recoveries occurred during this run.</p>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <h2>6. Limitations and Confidence</h2>
+      {% if report.limitations %}
+        <ul>
+          {% for lim in report.limitations %}
+            <li>{{ lim }}</li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="mute">Observational data; correlation does not imply causation.</p>
+      {% endif %}
+    </section>
+  </div>
+</body>
+</html>

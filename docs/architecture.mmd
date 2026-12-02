@@ -1,0 +1,23 @@
+flowchart TD
+    U[User goal: CLI or Web UI] --> P[Planner<br/>LLM -> Plan JSON]
+    P --> E[Executor loop]
+    E -->|args validated| T[Tool registry]
+    T --> DS[dataset_search]
+    T --> DF[dataset_fetch]
+    T --> DP[data_profiler]
+    T --> PX[python_executor<br/>sandbox]
+    T -->|ToolResult / ErrorInfo| E
+    E --> V[Verifier<br/>quality gate + grounding]
+    V -->|ok| E
+    V -->|retry / fallback| E
+    V -->|replan| R[Replanner]
+    R --> E
+    E --> RP[Reporter]
+    RP --> OUT[report.json + report.md + report.html + charts]
+    TR[(Tracer -> trace.jsonl)]
+    P -.-> TR
+    E -.-> TR
+    V -.-> TR
+    TR --> UI[Web UI via SSE tail]
+    TR --> CLI[Rich CLI trace]
+    CH[Chaos FaultInjector] -.wraps.-> T

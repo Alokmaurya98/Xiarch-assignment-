@@ -1,0 +1,55 @@
+- id: co2_trends
+  goal: "Analyze global CO2 emissions trends over time and identify the top emitting countries."
+  chaos: []
+  expect:
+    status: completed
+    min_insights: 3
+
+- id: life_vs_gdp
+  goal: "Compare life expectancy vs GDP per capita across countries and regions."
+  chaos: []
+  expect:
+    status: completed
+    min_insights: 3
+
+- id: population_growth
+  goal: "Examine population growth by country and continent since 1950."
+  chaos: []
+  expect:
+    status: completed
+    min_insights: 3
+
+- id: co2_per_capita
+  goal: "Examine CO2 emissions per capita across countries and recent trends."
+  chaos: []
+  expect:
+    status: completed
+    min_insights: 3
+
+- id: niche_unfindable
+  goal: "Analyze medieval Baltic amber guild prices from 1310 to 1390."
+  chaos: []
+  expect:
+    status: partial
+    min_insights: 0
+
+- id: vague_goal
+  goal: "analyze some data"
+  chaos: []
+  expect:
+    status: completed
+    min_insights: 2
+
+- id: chaos_dead_link
+  goal: "Analyze global CO2 emissions trends across countries."
+  chaos: [dead_link]
+  expect:
+    status: completed
+    min_insights: 2
+
+- id: chaos_code_bug
+  goal: "Examine life expectancy trends across countries since 1960."
+  chaos: [code_bug]
+  expect:
+    status: completed
+    min_insights: 2
